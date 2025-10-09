@@ -12,6 +12,11 @@ export class UserRepositoryImpl implements UserRepository {
     return user ? new User(user.id, user.email, user.password, user.name, user.createdAt, user.updatedAt) : null;
   }
 
+  async findById(id: string): Promise<User | null> {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    return user ? new User(user.id, user.email, user.password, user.name, user.createdAt, user.updatedAt) : null;
+  }
+
   async create(userData: Omit<User, 'id' | 'createdAt' | 'updatedAt'>): Promise<User> {
     const user = await this.prisma.user.create({ data: userData });
     return new User(user.id, user.email, user.password, user.name, user.createdAt, user.updatedAt);
