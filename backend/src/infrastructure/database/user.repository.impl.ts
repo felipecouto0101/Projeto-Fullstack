@@ -1,0 +1,19 @@
+import { Injectable } from '@nestjs/common';
+import { UserRepository } from '../../domain/repositories/user.repository';
+import { User } from '../../domain/entities/user.entity';
+import { PrismaService } from './prisma.service';
+
+@Injectable()
+export class UserRepositoryImpl implements UserRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findByEmail(email: string): Promise<User | null> {
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    return user ? new User(user.id, user.email, user.password, user.name, user.createdAt, user.updatedAt) : null;
+  }
+
+  async create(userData: Omit<User, 'id' | 'createdAt' | 'updatedAt'>): Promise<User> {
+    const user = await this.prisma.user.create({ data: userData });
+    return new User(user.id, user.email, user.password, user.name, user.createdAt, user.updatedAt);
+  }
+}
