@@ -12,6 +12,9 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      '@/components/ui/button': path.resolve(__dirname, './src/__mocks__/@/components/ui/button.tsx'),
+      '@/components/ui/input': path.resolve(__dirname, './src/__mocks__/@/components/ui/input.tsx'),
+      '@/components/ui/card': path.resolve(__dirname, './src/__mocks__/@/components/ui/card.tsx'),
     },
   },
 })

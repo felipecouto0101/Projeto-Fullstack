@@ -112,14 +112,24 @@ describe('useAuth Hook', () => {
     expect(result.current.user).toEqual(mockResponse.data.user)
   })
 
-  it('should logout successfully', () => {
+  it('should logout successfully', async () => {
+    // First login to set a user
+    const mockResponse = {
+      data: {
+        access_token: 'token',
+        user: { id: '1', name: 'Test User', email: 'test@example.com' },
+      },
+    }
+    vi.mocked(authService.login).mockResolvedValue(mockResponse)
+
     const { result } = renderHook(() => useAuth())
 
-    // Set initial user
-    act(() => {
-      result.current.user = { id: '1', name: 'Test User', email: 'test@example.com' }
+    // Login first
+    await act(async () => {
+      await result.current.login('test@example.com', 'password123')
     })
 
+    // Then logout
     act(() => {
       result.current.logout()
     })
