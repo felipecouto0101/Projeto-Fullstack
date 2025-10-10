@@ -20,7 +20,7 @@ export class AuthUseCase {
     const payload = { sub: user.id, email: user.email };
     return {
       access_token: this.jwtService.sign(payload),
-      user: { id: user.id, email: user.email, name: user.name },
+      user: { id: user.id, email: user.email, name: user.name, role: user.role },
     };
   }
 
@@ -34,12 +34,13 @@ export class AuthUseCase {
     const user = await this.userRepository.create({
       ...registerDto,
       password: hashedPassword,
+      role: 'user',
     });
 
     const payload = { sub: user.id, email: user.email };
     return {
       access_token: this.jwtService.sign(payload),
-      user: { id: user.id, email: user.email, name: user.name },
+      user: { id: user.id, email: user.email, name: user.name, role: user.role },
     };
   }
 }

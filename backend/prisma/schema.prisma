@@ -8,12 +8,41 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
+  id        String     @id @default(cuid())
+  email     String     @unique
   password  String
   name      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  role      String     @default("user")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  feedbacks Feedback[]
+  comments  Comment[]
 
   @@map("users")
+}
+
+model Feedback {
+  id        String    @id @default(cuid())
+  content   String
+  isPinned  Boolean   @default(false)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  createdAt DateTime  @default(now())
+  comments  Comment[]
+
+  @@map("feedbacks")
+}
+
+model Comment {
+  id         String   @id @default(cuid())
+  content    String
+  feedbackId String
+  feedback   Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  authorRole String   @default("user")
+  isPinned   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@map("comments")
 }
