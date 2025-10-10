@@ -12,6 +12,7 @@ model User {
   email     String   @unique
   password  String
   name      String
+  role      String   @default("user")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -21,6 +22,7 @@ model User {
 model Feedback {
   id        String    @id @default(cuid())
   content   String
+  isPinned  Boolean   @default(false)
   createdAt DateTime  @default(now())
   comments  Comment[]
 
@@ -32,6 +34,8 @@ model Comment {
   content    String
   feedbackId String
   feedback   Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+  authorRole String   @default("user")
+  isPinned   Boolean  @default(false)
   createdAt  DateTime @default(now())
 
   @@map("comments")
