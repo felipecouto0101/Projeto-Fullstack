@@ -8,6 +8,9 @@ export class UserRepositoryImpl implements UserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async findByEmail(email: string): Promise<User | null> {
+    if (!email) {
+      return null;
+    }
     const user = await this.prisma.user.findUnique({ where: { email } });
     return user ? new User(user.id, user.email, user.password, user.name, user.role, user.createdAt, user.updatedAt) : null;
   }
@@ -17,7 +20,7 @@ export class UserRepositoryImpl implements UserRepository {
     return user ? new User(user.id, user.email, user.password, user.name, user.role, user.createdAt, user.updatedAt) : null;
   }
 
-  async create(userData: Omit<User, 'id' | 'createdAt' | 'updatedAt'>): Promise<User> {
+  async create(userData: { email: string; password: string; name: string; role: string }): Promise<User> {
     const user = await this.prisma.user.create({ data: userData });
     return new User(user.id, user.email, user.password, user.name, user.role, user.createdAt, user.updatedAt);
   }

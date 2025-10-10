@@ -1,10 +1,21 @@
 import { useAuth } from '../contexts/AuthContext';
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { feedbackService } from '../services/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export const Dashboard = () => {
   const { user, logout } = useAuth();
+  
+  const { data: stats } = useQuery({
+    queryKey: ['stats', user?.id],
+    queryFn: async () => {
+      const response = await feedbackService.getStats();
+      return response.data;
+    },
+    enabled: !!user,
+  });
 
   return (
     <div className="min-h-screen bg-gray-50 p-4">
@@ -36,14 +47,22 @@ export const Dashboard = () => {
 
           <Card>
             <CardHeader>
-              <CardTitle>Estatísticas</CardTitle>
+              <CardTitle>Métricas</CardTitle>
               <CardDescription>
-                Resumo da sua atividade
+                Suas contribuições na plataforma
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-bold">0</p>
-              <p className="text-sm text-muted-foreground">Total de ações</p>
+              <div className="space-y-2">
+                <div>
+                  <p className="text-2xl font-bold">{stats?.totalFeedbacks || 0}</p>
+                  <p className="text-sm text-muted-foreground">📝 Seus feedbacks</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold">{stats?.totalComments || 0}</p>
+                  <p className="text-sm text-muted-foreground">💬 Seus comentários</p>
+                </div>
+              </div>
             </CardContent>
           </Card>
 

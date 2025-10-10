@@ -1,16 +1,20 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { feedbackService } from '../services/api';
 
-export const useFeedback = () => {
+export const useFeedback = (search?: string, filter?: string, startDate?: string, endDate?: string, page?: number, limit?: number) => {
   const queryClient = useQueryClient();
 
-  const { data: feedbacks = [], isLoading } = useQuery({
-    queryKey: ['feedbacks'],
+  const { data, isLoading } = useQuery({
+    queryKey: ['feedbacks', search, filter, startDate, endDate, page, limit],
     queryFn: async () => {
-      const response = await feedbackService.getAll();
+      const response = await feedbackService.getAll(search, filter, startDate, endDate, page, limit);
       return response.data;
     },
   });
+  
+  const feedbacks = data?.feedbacks || [];
+  const total = data?.total || 0;
+  const totalPages = data?.totalPages || 0;
 
   const createMutation = useMutation({
     mutationFn: (content: string) => feedbackService.create(content),
@@ -59,6 +63,8 @@ export const useFeedback = () => {
 
   return {
     feedbacks,
+    total,
+    totalPages,
     isLoading,
     createFeedback: createMutation.mutateAsync,
     isCreating: createMutation.isPending,

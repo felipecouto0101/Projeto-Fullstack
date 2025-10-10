@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, MessageCircle, Trash2, Pin, PinOff } from 'lucide-react';
+import { ArrowLeft, MessageCircle, Trash2, Pin, PinOff, Search, Filter, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useFeedback } from '../hooks/useFeedback';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export const Feedback = () => {
@@ -13,7 +14,21 @@ export const Feedback = () => {
   const [commentContent, setCommentContent] = useState('');
   const [commentError, setCommentError] = useState('');
   const [showCommentsId, setShowCommentsId] = useState<string | null>(null);
-  const { feedbacks, isLoading, createFeedback, isCreating, addComment, isCommenting, deleteComment, pinComment, deleteFeedback, pinFeedback } = useFeedback();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeFilter, setActiveFilter] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [showDateFilter, setShowDateFilter] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const { feedbacks, total, totalPages, isLoading, createFeedback, isCreating, addComment, isCommenting, deleteComment, pinComment, deleteFeedback, pinFeedback } = useFeedback(
+    searchQuery, 
+    activeFilter, 
+    startDate, 
+    endDate,
+    currentPage,
+    itemsPerPage
+  );
   const { user } = useAuth();
   const isModerator = user?.role === 'moderator';
 
@@ -111,8 +126,133 @@ export const Feedback = () => {
         </Card>
 
         <div className="space-y-4">
-          <h2 className="text-2xl font-semibold">Feedbacks da Comunidade</h2>
+          <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+            <h2 className="text-2xl font-semibold">Feedbacks da Comunidade</h2>
+            
+            {/* Busca e Filtros */}
+            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+              <div className="relative">
+                <Search className="absolute left-3 top-2.5 text-gray-400 w-4 h-4 pointer-events-none" />
+                <Input
+                  type="text"
+                  placeholder="Buscar feedbacks..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10 w-full sm:w-64"
+                />
+              </div>
+              
+              <div className="flex gap-2 flex-wrap">
+                <Button
+                  variant={activeFilter === '' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => {
+                    setActiveFilter('');
+                    setShowDateFilter(false);
+                    setCurrentPage(1);
+                  }}
+                >
+                  Todos
+                </Button>
+                <Button
+                  variant={activeFilter === 'pinned' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => {
+                    setActiveFilter('pinned');
+                    setShowDateFilter(false);
+                    setCurrentPage(1);
+                  }}
+                >
+                  <Pin className="w-4 h-4 mr-1" />
+                  Fixados
+                </Button>
+                <Button
+                  variant={activeFilter === 'recent' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => {
+                    setActiveFilter('recent');
+                    setShowDateFilter(false);
+                    setCurrentPage(1);
+                  }}
+                >
+                  Recentes
+                </Button>
+                <Button
+                  variant={showDateFilter ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => {
+                    setShowDateFilter(!showDateFilter);
+                    if (!showDateFilter) {
+                      setActiveFilter('custom');
+                    } else {
+                      setActiveFilter('');
+                      setStartDate('');
+                      setEndDate('');
+                    }
+                  }}
+                >
+                  <Calendar className="w-4 h-4 mr-1" />
+                  Por Data
+                </Button>
+              </div>
+            </div>
+          </div>
           
+          {/* Filtro de Data Personalizada */}
+          {showDateFilter && (
+            <Card className="mb-4">
+              <CardContent className="pt-4">
+                <div className="flex flex-col sm:flex-row gap-4 items-end">
+                  <div className="flex-1">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Data Início
+                    </label>
+                    <Input
+                      type="date"
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                      className="w-full"
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Data Fim
+                    </label>
+                    <Input
+                      type="date"
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                      className="w-full"
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setStartDate('');
+                        setEndDate('');
+                      }}
+                    >
+                      Limpar
+                    </Button>
+                  </div>
+                </div>
+                {(startDate || endDate) && (
+                  <div className="mt-2 text-sm text-gray-600">
+                    {startDate && endDate ? (
+                      `Mostrando feedbacks de ${new Date(startDate).toLocaleDateString('pt-BR')} até ${new Date(endDate).toLocaleDateString('pt-BR')}`
+                    ) : startDate ? (
+                      `Mostrando feedbacks a partir de ${new Date(startDate).toLocaleDateString('pt-BR')}`
+                    ) : (
+                      `Mostrando feedbacks até ${new Date(endDate).toLocaleDateString('pt-BR')}`
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+        
           {isLoading ? (
             <div className="text-center py-8">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto"></div>
@@ -121,7 +261,33 @@ export const Feedback = () => {
           ) : feedbacks.length === 0 ? (
             <Card>
               <CardContent className="text-center py-8">
-                <p className="text-gray-600">Nenhum feedback ainda. Seja o primeiro!</p>
+                {searchQuery || activeFilter ? (
+                  <div>
+                    <p className="text-gray-600 mb-2">Nenhum feedback encontrado</p>
+                    <p className="text-sm text-gray-500">
+                      {searchQuery && `Busca: "${searchQuery}"`}
+                      {searchQuery && activeFilter && ' • '}
+                      {activeFilter && `Filtro: ${activeFilter === 'pinned' ? 'Fixados' : 'Recentes'}`}
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setActiveFilter('');
+                        setStartDate('');
+                        setEndDate('');
+                        setShowDateFilter(false);
+                        setCurrentPage(1);
+                      }}
+                      className="mt-3"
+                    >
+                      Limpar filtros
+                    </Button>
+                  </div>
+                ) : (
+                  <p className="text-gray-600">Nenhum feedback ainda. Seja o primeiro!</p>
+                )}
               </CardContent>
             </Card>
           ) : (
@@ -296,6 +462,84 @@ export const Feedback = () => {
                 </CardContent>
               </Card>
             ))
+          )}
+          
+          {/* Paginação */}
+          {feedbacks.length > 0 && (
+            <Card className="mt-6">
+              <CardContent className="pt-4">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-gray-600">Itens por página:</span>
+                    <select
+                      value={itemsPerPage}
+                      onChange={(e) => {
+                        setItemsPerPage(Number(e.target.value));
+                        setCurrentPage(1);
+                      }}
+                      className="border rounded px-2 py-1 text-sm"
+                    >
+                      <option value={10}>10</option>
+                      <option value={20}>20</option>
+                      <option value={50}>50</option>
+                    </select>
+                  </div>
+                  
+                  <div className="text-sm text-gray-600">
+                    Mostrando {((currentPage - 1) * itemsPerPage) + 1} a {Math.min(currentPage * itemsPerPage, total)} de {total} feedbacks
+                  </div>
+                  
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentPage(currentPage - 1)}
+                      disabled={currentPage === 1}
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                      Anterior
+                    </Button>
+                    
+                    <div className="flex items-center gap-1">
+                      {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                        let pageNum;
+                        if (totalPages <= 5) {
+                          pageNum = i + 1;
+                        } else if (currentPage <= 3) {
+                          pageNum = i + 1;
+                        } else if (currentPage >= totalPages - 2) {
+                          pageNum = totalPages - 4 + i;
+                        } else {
+                          pageNum = currentPage - 2 + i;
+                        }
+                        
+                        return (
+                          <Button
+                            key={pageNum}
+                            variant={currentPage === pageNum ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => setCurrentPage(pageNum)}
+                            className="w-8 h-8 p-0"
+                          >
+                            {pageNum}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                    
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentPage(currentPage + 1)}
+                      disabled={currentPage === totalPages}
+                    >
+                      Próxima
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           )}
         </div>
       </div>

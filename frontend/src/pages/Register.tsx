@@ -37,6 +37,12 @@ export const Register = () => {
       await register(name, email, password);
       navigate('/dashboard');
     } catch (err: any) {
+      console.error('Erro completo:', JSON.stringify(err, null, 2));
+      console.error('Resposta:', JSON.stringify(err.response, null, 2));
+      console.error('Status:', err.response?.status);
+      console.error('Data:', JSON.stringify(err.response?.data, null, 2));
+      console.error('Message:', err.response?.data?.message);
+      
       const errorData = err.response?.data;
       
       if (err.response?.status === 409) {

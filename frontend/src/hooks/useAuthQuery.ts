@@ -46,8 +46,8 @@ export const useAuthQuery = () => {
   });
 
   const registerMutation = useMutation({
-    mutationFn: ({ name, email, password }: { name: string; email: string; password: string }) =>
-      authService.register(name, email, password),
+    mutationFn: (params: { name: string; email: string; password: string }) =>
+      authService.register(params.name, params.email, params.password),
     onSuccess: (response) => {
       localStorage.setItem('token', response.data.access_token);
       localStorage.setItem('user', JSON.stringify(response.data.user));
@@ -67,7 +67,8 @@ export const useAuthQuery = () => {
     user,
     loading: isLoading,
     login: loginMutation.mutateAsync,
-    register: registerMutation.mutateAsync,
+    register: (name: string, email: string, password: string) => 
+      registerMutation.mutateAsync({ name, email, password }),
     logout,
     isLoginLoading: loginMutation.isPending,
     isRegisterLoading: registerMutation.isPending,
