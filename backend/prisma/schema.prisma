@@ -19,9 +19,20 @@ model User {
 }
 
 model Feedback {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   content   String
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
+  comments  Comment[]
 
   @@map("feedbacks")
+}
+
+model Comment {
+  id         String   @id @default(cuid())
+  content    String
+  feedbackId String
+  feedback   Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@map("comments")
 }

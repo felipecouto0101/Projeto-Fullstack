@@ -14,8 +14,22 @@ export class FeedbackRepositoryImpl implements FeedbackRepository {
 
   async findAll(): Promise<Feedback[]> {
     const feedbacks = await this.prisma.feedback.findMany({
+      include: {
+        comments: {
+          orderBy: { createdAt: 'desc' }
+        }
+      },
       orderBy: { createdAt: 'desc' }
     });
-    return feedbacks.map(f => new Feedback(f.id, f.content, f.createdAt));
+    return feedbacks.map(f => ({
+      ...new Feedback(f.id, f.content, f.createdAt),
+      comments: f.comments
+    }));
+  }
+
+  async addComment(feedbackId: string, content: string): Promise<any> {
+    return this.prisma.comment.create({
+      data: { feedbackId, content }
+    });
   }
 }

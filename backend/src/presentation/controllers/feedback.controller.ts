@@ -1,7 +1,7 @@
-import { Controller, Post, Get, Body, UseGuards } from '@nestjs/common';
+import { Controller, Post, Get, Body, UseGuards, Param } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { FeedbackUseCase } from '../../application/use-cases/feedback.use-case';
-import { CreateFeedbackDto } from '../../application/dtos/feedback.dto';
+import { CreateFeedbackDto, CreateCommentDto } from '../../application/dtos/feedback.dto';
 
 @Controller('feedback')
 @UseGuards(AuthGuard('jwt'))
@@ -16,5 +16,10 @@ export class FeedbackController {
   @Get()
   async findAll() {
     return this.feedbackUseCase.findAll();
+  }
+
+  @Post(':id/comments')
+  async addComment(@Param('id') feedbackId: string, @Body() createCommentDto: CreateCommentDto) {
+    return this.feedbackUseCase.addComment(feedbackId, createCommentDto);
   }
 }

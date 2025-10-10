@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { FeedbackRepository } from '../../domain/repositories/feedback.repository';
-import { CreateFeedbackDto } from '../dtos/feedback.dto';
+import { CreateFeedbackDto, CreateCommentDto } from '../dtos/feedback.dto';
 
 @Injectable()
 export class FeedbackUseCase {
@@ -14,5 +14,9 @@ export class FeedbackUseCase {
 
   async findAll() {
     return this.feedbackRepository.findAll();
+  }
+
+  async addComment(feedbackId: string, createCommentDto: CreateCommentDto) {
+    return this.feedbackRepository.addComment(feedbackId, createCommentDto.content);
   }
 }
