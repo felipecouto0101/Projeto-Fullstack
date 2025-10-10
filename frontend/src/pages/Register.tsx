@@ -34,7 +34,7 @@ export const Register = () => {
     }
     
     try {
-      await register({ name, email, password });
+      await register(name, email, password);
       navigate('/dashboard');
     } catch (err: any) {
       const errorData = err.response?.data;
