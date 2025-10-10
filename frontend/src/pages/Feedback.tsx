@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, MessageCircle } from 'lucide-react';
 import { useFeedback } from '../hooks/useFeedback';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,7 +8,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 export const Feedback = () => {
   const [content, setContent] = useState('');
   const [error, setError] = useState('');
-  const { feedbacks, isLoading, createFeedback, isCreating } = useFeedback();
+  const [commentingId, setCommentingId] = useState<string | null>(null);
+  const [commentContent, setCommentContent] = useState('');
+  const [commentError, setCommentError] = useState('');
+  const [showCommentsId, setShowCommentsId] = useState<string | null>(null);
+  const { feedbacks, isLoading, createFeedback, isCreating, addComment, isCommenting } = useFeedback();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,6 +38,28 @@ export const Feedback = () => {
 
   const formatDate = (date: string) => {
     return new Date(date).toLocaleString('pt-BR');
+  };
+
+  const handleComment = async (feedbackId: string) => {
+    setCommentError('');
+
+    if (!commentContent.trim()) {
+      setCommentError('💬 Comentário não pode estar vazio');
+      return;
+    }
+
+    if (commentContent.length > 300) {
+      setCommentError('📏 Comentário deve ter no máximo 300 caracteres');
+      return;
+    }
+
+    try {
+      await addComment({ feedbackId, content: commentContent.trim() });
+      setCommentContent('');
+      setCommentingId(null);
+    } catch (err: any) {
+      setCommentError('❌ Erro ao enviar comentário. Tente novamente');
+    }
   };
 
   return (
@@ -100,9 +126,92 @@ export const Feedback = () => {
               <Card key={feedback.id}>
                 <CardContent className="pt-6">
                   <p className="text-gray-800 mb-3">{feedback.content}</p>
-                  <div className="text-sm text-gray-500">
-                    📅 {formatDate(feedback.createdAt)}
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="text-sm text-gray-500">
+                      📅 {formatDate(feedback.createdAt)}
+                    </div>
+                    <div className="space-x-2">
+                      {feedback.comments && feedback.comments.length > 0 && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setShowCommentsId(showCommentsId === feedback.id ? null : feedback.id)}
+                          className="text-gray-600 hover:text-gray-800"
+                        >
+                          {showCommentsId === feedback.id ? 'Ocultar' : 'Ver'} comentários ({feedback.comments.length})
+                        </Button>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setCommentingId(commentingId === feedback.id ? null : feedback.id)}
+                        className="text-indigo-600 hover:text-indigo-800"
+                      >
+                        <MessageCircle className="w-4 h-4 mr-1" />
+                        Comentar
+                      </Button>
+                    </div>
                   </div>
+
+                  {/* Comentários */}
+                  {feedback.comments && feedback.comments.length > 0 && showCommentsId === feedback.id && (
+                    <div className="border-t pt-3 mt-3">
+                      <h4 className="text-sm font-medium text-gray-700 mb-2">Comentários:</h4>
+                      <div className="space-y-2">
+                        {feedback.comments.map((comment: any) => (
+                          <div key={comment.id} className="bg-gray-50 p-2 rounded text-sm">
+                            <p className="text-gray-700">{comment.content}</p>
+                            <div className="text-xs text-gray-500 mt-1">
+                              {formatDate(comment.createdAt)}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Formulário de comentário */}
+                  {commentingId === feedback.id && (
+                    <div className="border-t pt-3 mt-3">
+                      <div className="space-y-2">
+                        <textarea
+                          value={commentContent}
+                          onChange={(e) => setCommentContent(e.target.value)}
+                          placeholder="Escreva seu comentário..."
+                          className="w-full p-2 border rounded-md resize-none h-20 text-sm"
+                          maxLength={300}
+                        />
+                        <div className="flex items-center justify-between">
+                          <div className="text-xs text-gray-500">
+                            {commentContent.length}/300 caracteres
+                          </div>
+                          <div className="space-x-2">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                setCommentingId(null);
+                                setCommentContent('');
+                                setCommentError('');
+                              }}
+                            >
+                              Cancelar
+                            </Button>
+                            <Button
+                              size="sm"
+                              onClick={() => handleComment(feedback.id)}
+                              disabled={isCommenting}
+                            >
+                              {isCommenting ? 'Enviando...' : 'Comentar'}
+                            </Button>
+                          </div>
+                        </div>
+                        {commentError && (
+                          <div className="text-red-600 text-xs">{commentError}</div>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             ))

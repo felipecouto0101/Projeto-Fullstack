@@ -25,6 +25,8 @@ export const authService = {
 export const feedbackService = {
   create: (content: string) => api.post('/feedback', { content }),
   getAll: () => api.get('/feedback'),
+  addComment: (feedbackId: string, content: string) => 
+    api.post(`/feedback/${feedbackId}/comments`, { content }),
 };
 
 export default api;

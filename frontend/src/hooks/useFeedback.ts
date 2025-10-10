@@ -19,10 +19,20 @@ export const useFeedback = () => {
     },
   });
 
+  const commentMutation = useMutation({
+    mutationFn: ({ feedbackId, content }: { feedbackId: string; content: string }) => 
+      feedbackService.addComment(feedbackId, content),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['feedbacks'] });
+    },
+  });
+
   return {
     feedbacks,
     isLoading,
     createFeedback: createMutation.mutateAsync,
     isCreating: createMutation.isPending,
+    addComment: commentMutation.mutateAsync,
+    isCommenting: commentMutation.isPending,
   };
 };
