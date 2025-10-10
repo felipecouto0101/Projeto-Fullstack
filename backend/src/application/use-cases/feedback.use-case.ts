@@ -16,7 +16,23 @@ export class FeedbackUseCase {
     return this.feedbackRepository.findAll();
   }
 
-  async addComment(feedbackId: string, createCommentDto: CreateCommentDto) {
-    return this.feedbackRepository.addComment(feedbackId, createCommentDto.content);
+  async addComment(feedbackId: string, createCommentDto: CreateCommentDto, userRole: string) {
+    return this.feedbackRepository.addComment(feedbackId, createCommentDto.content, userRole);
+  }
+
+  async deleteComment(commentId: string) {
+    return this.feedbackRepository.deleteComment(commentId);
+  }
+
+  async pinComment(commentId: string, isPinned: boolean) {
+    return this.feedbackRepository.pinComment(commentId, isPinned);
+  }
+
+  async deleteFeedback(feedbackId: string) {
+    return this.feedbackRepository.deleteFeedback(feedbackId);
+  }
+
+  async pinFeedback(feedbackId: string, isPinned: boolean) {
+    return this.feedbackRepository.pinFeedback(feedbackId, isPinned);
   }
 }
