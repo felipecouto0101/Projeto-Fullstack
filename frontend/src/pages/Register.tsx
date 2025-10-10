@@ -1,87 +1,115 @@
 import { useState } from 'react';
-import { useAuth } from '../hooks/useAuth';
+import { useAuth } from '../contexts/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export const Register = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const { register } = useAuth();
+  const { register, isRegisterLoading } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
+    
+    
+    if (!name.trim()) {
+      setError('❌ Nome é obrigatório');
+      return;
+    }
+    
+    if (!email.includes('@') || !email.includes('.')) {
+      setError('📧 Email deve ter um formato válido (exemplo@email.com)');
+      return;
+    }
+    
+    if (password.length < 6) {
+      setError('🔒 Senha deve ter pelo menos 6 caracteres');
+      return;
+    }
+    
     try {
-      await register(name, email, password);
+      await register({ name, email, password });
       navigate('/dashboard');
-    } catch (err) {
-      setError('Erro ao criar conta');
+    } catch (err: any) {
+      const errorData = err.response?.data;
+      
+      if (err.response?.status === 409) {
+        setError('👤 Este email já possui uma conta cadastrada');
+      } else if (errorData?.message?.includes('email')) {
+        setError('📧 Email inválido ou já está em uso');
+      } else if (errorData?.message?.includes('password')) {
+        setError('🔒 Senha não atende aos critérios de segurança');
+      } else if (errorData?.message?.includes('name')) {
+        setError('❌ Nome deve ser preenchido corretamente');
+      } else if (err.code === 'NETWORK_ERROR' || !err.response) {
+        setError('🌐 Erro de conexão. Verifique se o servidor está rodando');
+      } else {
+        setError('⚠️ Erro inesperado ao criar conta. Tente novamente');
+      }
     }
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="max-w-md w-full space-y-8">
-        <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Criar nova conta
-          </h2>
-        </div>
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          <div className="rounded-md shadow-sm -space-y-px">
-            <div>
-              <input
+      <Card className="w-full max-w-md">
+        <CardHeader className="space-y-1">
+          <CardTitle className="text-2xl text-center">Cadastro</CardTitle>
+          <CardDescription className="text-center">
+            Crie sua conta
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Input
                 type="text"
-                required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                 placeholder="Nome"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                required
               />
             </div>
-            <div>
-              <input
+            <div className="space-y-2">
+              <Input
                 type="email"
-                required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                 placeholder="Email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                required
               />
             </div>
-            <div>
-              <input
+            <div className="space-y-2">
+              <Input
                 type="password"
-                required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                 placeholder="Senha"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                required
               />
             </div>
-          </div>
 
-          {error && (
-            <div className="text-red-600 text-sm text-center">{error}</div>
-          )}
+            {error && (
+              <div className="text-destructive text-sm text-center">{error}</div>
+            )}
 
-          <div>
-            <button
-              type="submit"
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              Cadastrar
-            </button>
-          </div>
+            <Button type="submit" className="w-full" disabled={isRegisterLoading}>
+              {isRegisterLoading ? 'Criando conta...' : 'Cadastrar'}
+            </Button>
 
-          <div className="text-center">
-            <Link to="/login" className="text-indigo-600 hover:text-indigo-500">
-              Já tem conta? Faça login
-            </Link>
-          </div>
-        </form>
-      </div>
+            <div className="text-center text-sm">
+              <Link to="/login" className="text-primary hover:underline">
+                Já tem conta? Faça login
+              </Link>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 };
