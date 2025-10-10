@@ -22,4 +22,9 @@ export const authService = {
   getProfile: () => api.get('/auth/profile'),
 };
 
+export const feedbackService = {
+  create: (content: string) => api.post('/feedback', { content }),
+  getAll: () => api.get('/feedback'),
+};
+
 export default api;
