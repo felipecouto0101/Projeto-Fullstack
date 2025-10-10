@@ -27,6 +27,36 @@ export const useFeedback = () => {
     },
   });
 
+  const deleteCommentMutation = useMutation({
+    mutationFn: (commentId: string) => feedbackService.deleteComment(commentId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['feedbacks'] });
+    },
+  });
+
+  const pinCommentMutation = useMutation({
+    mutationFn: ({ commentId, isPinned }: { commentId: string; isPinned: boolean }) => 
+      feedbackService.pinComment(commentId, isPinned),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['feedbacks'] });
+    },
+  });
+
+  const deleteFeedbackMutation = useMutation({
+    mutationFn: (feedbackId: string) => feedbackService.deleteFeedback(feedbackId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['feedbacks'] });
+    },
+  });
+
+  const pinFeedbackMutation = useMutation({
+    mutationFn: ({ feedbackId, isPinned }: { feedbackId: string; isPinned: boolean }) => 
+      feedbackService.pinFeedback(feedbackId, isPinned),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['feedbacks'] });
+    },
+  });
+
   return {
     feedbacks,
     isLoading,
@@ -34,5 +64,9 @@ export const useFeedback = () => {
     isCreating: createMutation.isPending,
     addComment: commentMutation.mutateAsync,
     isCommenting: commentMutation.isPending,
+    deleteComment: deleteCommentMutation.mutateAsync,
+    pinComment: pinCommentMutation.mutateAsync,
+    deleteFeedback: deleteFeedbackMutation.mutateAsync,
+    pinFeedback: pinFeedbackMutation.mutateAsync,
   };
 };

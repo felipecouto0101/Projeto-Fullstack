@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, MessageCircle } from 'lucide-react';
+import { ArrowLeft, MessageCircle, Trash2, Pin, PinOff } from 'lucide-react';
 import { useFeedback } from '../hooks/useFeedback';
+import { useAuth } from '../contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -12,7 +13,9 @@ export const Feedback = () => {
   const [commentContent, setCommentContent] = useState('');
   const [commentError, setCommentError] = useState('');
   const [showCommentsId, setShowCommentsId] = useState<string | null>(null);
-  const { feedbacks, isLoading, createFeedback, isCreating, addComment, isCommenting } = useFeedback();
+  const { feedbacks, isLoading, createFeedback, isCreating, addComment, isCommenting, deleteComment, pinComment, deleteFeedback, pinFeedback } = useFeedback();
+  const { user } = useAuth();
+  const isModerator = user?.role === 'moderator';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,9 +126,46 @@ export const Feedback = () => {
             </Card>
           ) : (
             feedbacks.map((feedback: any) => (
-              <Card key={feedback.id}>
+              <Card key={feedback.id} className={feedback.isPinned ? 'border-blue-300 bg-blue-50' : ''}>
                 <CardContent className="pt-6">
-                  <p className="text-gray-800 mb-3">{feedback.content}</p>
+                  <div className="flex justify-between items-start mb-3">
+                    <div className="flex-1">
+                      {feedback.isPinned && (
+                        <div className="bg-blue-100 border border-blue-200 rounded-md p-2 mb-3">
+                          <div className="flex items-center gap-2 text-blue-800 text-sm">
+                            <Pin className="w-4 h-4" />
+                            <span className="font-medium">📌 Esta mensagem foi fixada pelo moderador</span>
+                          </div>
+                          <p className="text-blue-700 text-xs mt-1">
+                            Mensagens fixadas aparecem no topo para destacar informações importantes
+                          </p>
+                        </div>
+                      )}
+                      <p className="text-gray-800 mb-3">{feedback.content}</p>
+                    </div>
+                    {isModerator && (
+                      <div className="flex gap-1 ml-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => pinFeedback({ feedbackId: feedback.id, isPinned: !feedback.isPinned })}
+                          className="h-8 w-8 p-0 text-blue-600 hover:text-blue-800"
+                          title={feedback.isPinned ? 'Desfixar' : 'Fixar'}
+                        >
+                          {feedback.isPinned ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => deleteFeedback(feedback.id)}
+                          className="h-8 w-8 p-0 text-red-600 hover:text-red-800"
+                          title="Excluir feedback"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
                   <div className="flex items-center justify-between mb-3">
                     <div className="text-sm text-gray-500">
                       📅 {formatDate(feedback.createdAt)}
@@ -159,10 +199,51 @@ export const Feedback = () => {
                       <h4 className="text-sm font-medium text-gray-700 mb-2">Comentários:</h4>
                       <div className="space-y-2">
                         {feedback.comments.map((comment: any) => (
-                          <div key={comment.id} className="bg-gray-50 p-2 rounded text-sm">
-                            <p className="text-gray-700">{comment.content}</p>
-                            <div className="text-xs text-gray-500 mt-1">
-                              {formatDate(comment.createdAt)}
+                          <div key={comment.id} className={`p-2 rounded text-sm ${
+                            comment.isPinned ? 'bg-blue-50 border border-blue-200' : 'bg-gray-50'
+                          }`}>
+                            <div className="flex justify-between items-start">
+                              <div className="flex-1">
+                                {comment.isPinned && (
+                                  <div className="bg-blue-100 border border-blue-200 rounded-md p-2 mb-2">
+                                    <div className="flex items-center gap-2 text-blue-800 text-xs">
+                                      <Pin className="w-3 h-3" />
+                                      <span className="font-medium">📌 Este comentário foi fixado pelo moderador</span>
+                                    </div>
+                                  </div>
+                                )}
+                                <div className="flex items-center gap-2 mb-1">
+                                  {comment.authorRole === 'moderator' && (
+                                    <span className="bg-red-100 text-red-800 text-xs px-2 py-0.5 rounded font-medium">
+                                      🛡️ Moderador
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-gray-700">{comment.content}</p>
+                                <div className="text-xs text-gray-500 mt-1">
+                                  {formatDate(comment.createdAt)}
+                                </div>
+                              </div>
+                              {isModerator && (
+                                <div className="flex gap-1 ml-2">
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => pinComment({ commentId: comment.id, isPinned: !comment.isPinned })}
+                                    className="h-6 w-6 p-0 text-blue-600 hover:text-blue-800"
+                                  >
+                                    {comment.isPinned ? <PinOff className="w-3 h-3" /> : <Pin className="w-3 h-3" />}
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => deleteComment(comment.id)}
+                                    className="h-6 w-6 p-0 text-red-600 hover:text-red-800"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                  </Button>
+                                </div>
+                              )}
                             </div>
                           </div>
                         ))}

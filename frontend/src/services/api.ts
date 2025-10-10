@@ -27,6 +27,12 @@ export const feedbackService = {
   getAll: () => api.get('/feedback'),
   addComment: (feedbackId: string, content: string) => 
     api.post(`/feedback/${feedbackId}/comments`, { content }),
+  deleteComment: (commentId: string) => api.delete(`/feedback/comments/${commentId}`),
+  pinComment: (commentId: string, isPinned: boolean) => 
+    api.patch(`/feedback/comments/${commentId}/pin`, { isPinned }),
+  deleteFeedback: (feedbackId: string) => api.delete(`/feedback/${feedbackId}`),
+  pinFeedback: (feedbackId: string, isPinned: boolean) => 
+    api.patch(`/feedback/${feedbackId}/pin`, { isPinned }),
 };
 
 export default api;
